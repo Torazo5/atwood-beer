@@ -20,3 +20,17 @@ export async function total() {
   if (error) throw error;
   return Number(data.total);
 }
+
+export const uniqueName = (prefix = "t") => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
+// A fresh anonymous user; with a name, also gives them a profile.
+export async function newUser(name) {
+  const client = anon();
+  const { data, error } = await client.auth.signInAnonymously();
+  if (error) throw error;
+  if (name) {
+    const insert = await client.from("profiles").insert({ display_name: name });
+    if (insert.error) throw insert.error;
+  }
+  return { client, id: data.user.id };
+}
