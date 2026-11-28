@@ -51,7 +51,11 @@ const context = {
 runInNewContext(`${appCode}
 this.drive = (x, y) => receiveMotion({ accelerationIncludingGravity: { x, y } });
 this.count = () => personalBeers;
+this.angle = tiltFromGravity;
 this.reset = resetPour;`, context);
+
+assert.equal(context.angle(0, -9.8), 0, "upright should work with either Y sign");
+assert.equal(Math.round(context.angle(6.9, -6.9)), 45, "side tilt should work with either Y sign");
 
 function holdAt(degrees) {
   const radians = degrees * Math.PI / 180;
@@ -71,5 +75,12 @@ assert.equal(context.count(), 1, "next beer must wait until upright");
 holdAt(0);
 holdAt(80);
 assert.equal(context.count(), 2, "next upright-to-tilt gesture should count once");
+context.reset();
+for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
+const tilt80 = 80 * Math.PI / 180;
+for (let event = 0; event < 20; event += 1) {
+  context.drive(9.8 * Math.sin(tilt80), -9.8 * Math.cos(tilt80));
+}
+assert.equal(context.count(), 3, "opposite Y sign should still complete a pour");
 
 console.log("Pour motion checks passed");
