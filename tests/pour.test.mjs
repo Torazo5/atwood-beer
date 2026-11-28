@@ -53,6 +53,7 @@ const context = {
   status: element(),
   pourStage: element(),
   beerSurface: element(),
+  finishGlass: element(),
   newBeer: element(),
   enableMotion: element(),
   fallback,
