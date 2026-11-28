@@ -36,6 +36,7 @@ const element = () => {
 };
 const fallback = element();
 fallback.hidden = true;
+const sharedAdds = [];
 const context = {
   personalBeers: 0,
   countedThisPour: false,
@@ -65,6 +66,7 @@ const context = {
   requestAnimationFrame() {},
   updatePersonalTotals() {},
   renderDebug() {},
+  addSharedBeer(completedPour) { sharedAdds.push(completedPour); },
 };
 
 runInNewContext(`${appCode}
@@ -171,6 +173,7 @@ context.reset();
 for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
 context.drive(0, 9.8);
 assert.equal(context.count(), 5, "even one fully inverted reading should finish a fast flip");
+assert.deepEqual(sharedAdds, [1, 2, 3, 4, 5], "each completed pour should add exactly one shared beer");
 context.reset();
 for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
 const tiltLeft = 55 * Math.PI / 180;
@@ -195,5 +198,30 @@ for (let y = .025; y < 1; y += .05) {
   }
 }
 assert.ok(rightBeer > leftBeer, `top-right tilt should gather beer on the right (${leftBeer} left, ${rightBeer} right)`);
+
+let requestedFunction;
+let requestedBody;
+let displayedTotal;
+const sharedContext = {
+  supabase: { functions: { async invoke(name, options) {
+    requestedFunction = name;
+    requestedBody = options.body;
+    return { data: { total: 2031 }, error: null };
+  } } },
+  showDormTotal(total) { displayedTotal = total; return true; },
+  countedThisPour: true,
+  personalBeers: 1,
+  status: element(),
+};
+runInNewContext(`${extract(/async function addSharedBeer\(completedPour\) \{[\s\S]*?\n      \}/)}
+this.sendSharedBeer = addSharedBeer;`, sharedContext);
+await sharedContext.sendSharedBeer(1);
+assert.equal(requestedFunction, "beer-counter");
+assert.equal(requestedBody.amount, 1);
+assert.equal(requestedBody.password, "beer");
+assert.equal(displayedTotal, 2031, "the server's total should replace the displayed total");
+sharedContext.supabase.functions.invoke = async () => ({ data: null, error: new Error("offline") });
+await sharedContext.sendSharedBeer(1);
+assert.equal(sharedContext.status.textContent, "Saved here; shared total unavailable");
 
 console.log("Pour motion checks passed");
