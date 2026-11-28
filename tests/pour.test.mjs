@@ -108,6 +108,18 @@ function visibleArea() {
   return Math.abs(twiceArea) / 2;
 }
 
+function beerAt(x, y) {
+  const coordinates = [...context.beerSurface.style.clipPath.matchAll(/(-?\d+(?:\.\d+)?)% (-?\d+(?:\.\d+)?)%/g)]
+    .map(([, px, py]) => [Number(px) / 100, Number(py) / 100]);
+  let inside = false;
+  for (let i = 0, j = coordinates.length - 1; i < coordinates.length; j = i, i += 1) {
+    const [xi, yi] = coordinates[i];
+    const [xj, yj] = coordinates[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
 holdAt(0);
 advance(500);
 assert.equal(context.poured(), 0, "upright should not drain beer");
@@ -115,7 +127,7 @@ holdAt(55);
 advance(1000);
 assert.ok(context.poured() > 20 && context.poured() < 70, "halfway tilt should drain gradually");
 assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "visible beer should match the amount left while tilted");
-assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) < 0, "the liquid surface should slope toward the lowered side");
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) > 0, "the liquid surface should slope toward the lowered side");
 assert.equal(context.count(), 0, "halfway tilt should not count");
 holdAt(0);
 const partlyPoured = context.poured();
@@ -167,7 +179,23 @@ for (let event = 0; event < 20; event += 1) {
   context.drive(9.8 * Math.sin(tiltLeft), -9.8 * Math.cos(tiltLeft));
 }
 advance(500);
-assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) > 0, "the surface should slope correctly on the other side too");
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) < 0, "the surface should slope correctly on the other side too");
 assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "opposite tilt should preserve visible beer volume");
+context.recalibrate(0, 9.8);
+context.reset();
+holdAt(0);
+holdAt(-55);
+advance(500);
+let leftBeer = 0;
+let rightBeer = 0;
+for (let y = .025; y < 1; y += .05) {
+  for (let x = .025; x < 1; x += .05) {
+    if (beerAt(x, y)) {
+      if (x < .5) leftBeer += 1;
+      else rightBeer += 1;
+    }
+  }
+}
+assert.ok(rightBeer > leftBeer, `top-right tilt should gather beer on the right (${leftBeer} left, ${rightBeer} right)`);
 
 console.log("Pour motion checks passed");
