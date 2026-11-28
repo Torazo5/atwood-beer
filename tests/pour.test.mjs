@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-
-const source = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
-function extract(pattern) {
-  const match = source.match(pattern);
-  assert.ok(match, `Missing app function: ${pattern}`);
-  return match[0];
-}
+import { extract } from "./app-source.mjs";
 
 const appCode = [
   extract(/function pourRate\(tilt\) \{[^\n]+\}/),
@@ -37,6 +30,7 @@ const element = () => {
 const fallback = element();
 fallback.hidden = true;
 const sharedAdds = [];
+const personalBeersNow = () => context.count();
 const context = {
   personalBeers: 0,
   countedThisPour: false,
@@ -60,13 +54,11 @@ const context = {
   fallback,
   tiltControl: { value: 0 },
   meter: Array.from({ length: 5 }, element),
-  localStorage: { setItem() {} },
-  storageKey: "test",
   navigator: {},
   requestAnimationFrame() {},
   updatePersonalTotals() {},
   renderDebug() {},
-  addSharedBeer(completedPour) { sharedAdds.push(completedPour); },
+  addSharedBeer() { sharedAdds.push(personalBeersNow()); },
 };
 
 runInNewContext(`${appCode}
@@ -199,29 +191,58 @@ for (let y = .025; y < 1; y += .05) {
 }
 assert.ok(rightBeer > leftBeer, `top-right tilt should gather beer on the right (${leftBeer} left, ${rightBeer} right)`);
 
-let requestedFunction;
-let requestedBody;
-let displayedTotal;
+// addSharedBeer/flushPours: each pour gets one id that is retried until the server answers.
+const rpcCalls = [];
+let respond;
+const retries = [];
+const stored = new Map();
 const sharedContext = {
-  supabase: { functions: { async invoke(name, options) {
-    requestedFunction = name;
-    requestedBody = options.body;
-    return { data: { total: 2031 }, error: null };
-  } } },
-  showDormTotal(total) { displayedTotal = total; return true; },
+  supabase: { rpc(name, args) { rpcCalls.push([name, args.p_client_pour_id]); return { single: () => respond() }; } },
+  showDormTotal(total) { sharedContext.displayedTotal = total; return true; },
+  updatePersonalTotals() {},
+  localStorage: { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
+  pendingKey: "pending",
+  crypto: { randomUUID: (() => { let n = 0; return () => `pour-${n += 1}`; })() },
+  setTimeout(callback) { retries.push(callback); },
   countedThisPour: true,
   personalBeers: 1,
+  flushing: false,
   status: element(),
 };
-runInNewContext(`${extract(/async function addSharedBeer\(completedPour\) \{[\s\S]*?\n      \}/)}
-this.sendSharedBeer = addSharedBeer;`, sharedContext);
-await sharedContext.sendSharedBeer(1);
-assert.equal(requestedFunction, "beer-counter");
-assert.equal(requestedBody.amount, 1);
-assert.equal(requestedBody.password, "beer");
-assert.equal(displayedTotal, 2031, "the server's total should replace the displayed total");
-sharedContext.supabase.functions.invoke = async () => ({ data: null, error: new Error("offline") });
-await sharedContext.sendSharedBeer(1);
-assert.equal(sharedContext.status.textContent, "Saved here; shared total unavailable");
+runInNewContext(`${extract(/function readPending\(\) \{[^\n]+/)}
+${extract(/function savePending\(\) \{[^\n]+/)}
+${extract(/async function addSharedBeer\(\) \{[^\n]+/)}
+${extract(/async function flushPours\(\) \{[\s\S]*?\n      \}/)}
+var pendingPours = readPending();
+this.sendSharedBeer = addSharedBeer;
+this.pending = () => pendingPours;
+this.personal = () => personalBeers;`, sharedContext);
+
+respond = async () => ({ data: { total: 2031, mine: 7 }, error: null });
+await sharedContext.sendSharedBeer();
+assert.deepEqual(rpcCalls, [["record_pour", "pour-1"]]);
+assert.equal(sharedContext.displayedTotal, 2031, "the server's total should replace the displayed total");
+assert.equal(sharedContext.personal(), 7, "Yours comes from the server");
+assert.equal(sharedContext.pending().length, 0);
+
+respond = async () => ({ data: null, error: { message: "Failed to fetch", code: "" } });
+await sharedContext.sendSharedBeer();
+assert.equal(sharedContext.status.textContent, "Saved on this phone; retrying");
+assert.deepEqual([...sharedContext.pending()], ["pour-2"], "a failed pour stays queued");
+assert.equal(stored.get("pending"), JSON.stringify(["pour-2"]), "the queue survives a reload");
+assert.equal(retries.length, 1, "a retry is scheduled");
+respond = async () => ({ data: { total: 2032, mine: 8 }, error: null });
+await retries[0]();
+assert.equal(rpcCalls.at(-1)[1], "pour-2", "the retry reuses the same id, so it can't double count");
+assert.equal(sharedContext.displayedTotal, 2032);
+assert.equal(sharedContext.pending().length, 0);
+
+sharedContext.personalBeers = 9;
+respond = async () => ({ data: null, error: { code: "P0001", hint: "throttled" } });
+await sharedContext.sendSharedBeer();
+assert.equal(sharedContext.status.textContent, "Too fast, that one didn't count");
+assert.equal(sharedContext.personal(), 8, "a rejected pour is taken back off Yours");
+assert.equal(sharedContext.pending().length, 0, "a rejected pour isn't retried");
+assert.equal(retries.length, 1);
 
 console.log("Pour motion checks passed");

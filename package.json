@@ -3,10 +3,14 @@
   "private": true,
   "scripts": {
     "dev": "vite dist",
+    "dev:local": "VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_KEY=sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH vite dist",
     "build": "vite build dist --outDir ../build --emptyOutDir",
-    "test": "node tests/pour.test.mjs"
+    "test": "node --test --test-concurrency=1 'tests/*.test.mjs'",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "supabase": "^3.4.0",
     "vite": "^8.3.4"
   },
   "dependencies": {
