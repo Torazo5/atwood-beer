@@ -8,21 +8,17 @@ Run these from a checkout of the top branch (`leaderboard/5-live-e2e`) with `npm
 
 ```sh
 npx supabase login
-npx supabase link --project-ref ubmphraqynrxcxmvgwab   # asks for the database password
+npx supabase link --project-ref ubmphraqynrxcxmvgwab
 ```
 
 ## 2. Apply the migrations
 
-`20261128000000_baseline.sql` describes tables that **already exist** in prod. Mark it as applied, never run it:
+Prod already has `20261013045355_create_atwood_counter.sql` (the repo's copy was fetched from prod), so only the new ones go up:
 
 ```sh
-npx supabase migration repair --status applied 20261128000000
-npx supabase db push --dry-run   # should list exactly: 000100_profiles, 000200_pours, 000300_leaderboard, 000400_realtime_total
+npx supabase db push --dry-run   # should list exactly: 20261128000100_profiles, 000200_pours, 000300_leaderboard, 000400_realtime_total
 npx supabase db push
 ```
-
-Optional check in the SQL editor that prod's old function was atomic (it matters only until step 6):
-`select pg_get_functiondef('public.add_beers'::regproc);` should be a single `update … set total = total + p_amount … returning total`.
 
 ## 3. Turn on anonymous sign-ins
 
@@ -49,7 +45,7 @@ Once step 5 looks right:
 npx supabase functions delete beer-counter --project-ref ubmphraqynrxcxmvgwab
 ```
 
-This closes the hole where anyone could add any number of beers with `{"amount": …, "password": "beer"}`. Old tabs still running the previous frontend will show "Saved here; shared total unavailable" until they reload. Optionally drop the now-unused function in the SQL editor: `drop function public.add_beers;`.
+This closes the hole where anyone could add any number of beers with `{"amount": …, "password": "beer"}`. Old tabs still running the previous frontend will show "Saved here; shared total unavailable" until they reload. Optionally drop the now-unused function in the SQL editor: `drop function public.add_beers(bigint);`.
 
 ## Notes
 
