@@ -115,7 +115,7 @@ holdAt(55);
 advance(1000);
 assert.ok(context.poured() > 20 && context.poured() < 70, "halfway tilt should drain gradually");
 assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "visible beer should match the amount left while tilted");
-assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) > 0, "the liquid surface should counter the phone's rotation");
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) < 0, "the liquid surface should slope toward the lowered side");
 assert.equal(context.count(), 0, "halfway tilt should not count");
 holdAt(0);
 const partlyPoured = context.poured();
@@ -167,7 +167,7 @@ for (let event = 0; event < 20; event += 1) {
   context.drive(9.8 * Math.sin(tiltLeft), -9.8 * Math.cos(tiltLeft));
 }
 advance(500);
-assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) < 0, "the surface should slope correctly on the other side too");
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) > 0, "the surface should slope correctly on the other side too");
 assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "opposite tilt should preserve visible beer volume");
 
 console.log("Pour motion checks passed");
