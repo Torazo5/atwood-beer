@@ -12,18 +12,27 @@ function extract(pattern) {
 const appCode = [
   extract(/function pourRate\(tilt\) \{[^\n]+\}/),
   extract(/function tiltFromGravity\(x, y\) \{[^\n]+\}/),
+  extract(/function visibleBeerFraction\([^\n]+/),
+  extract(/function clipHorizontal\([^\n]+/),
+  extract(/function renderSurface\([^\n]+/),
   extract(/function receiveMotion\([^\n]+/),
   extract(/function animatePour\([^\n]+/),
   extract(/function updatePour\(value\) \{[\s\S]*?\n      \}/),
   extract(/function resetPour\([^\n]+/),
 ].join("\n");
 
-const element = () => ({
-  hidden: false,
-  textContent: "",
-  style: { setProperty() {} },
-  classList: { toggle() {} },
-});
+const element = () => {
+  const properties = new Map();
+  return {
+    hidden: false,
+    textContent: "",
+    style: {
+      setProperty(name, value) { properties.set(name, value); },
+      getPropertyValue(name) { return properties.get(name); },
+    },
+    classList: { toggle() {} },
+  };
+};
 const fallback = element();
 fallback.hidden = true;
 const context = {
@@ -40,6 +49,7 @@ const context = {
   sensorEvents: 0,
   status: element(),
   pourStage: element(),
+  beerSurface: element(),
   newBeer: element(),
   enableMotion: element(),
   fallback,
@@ -79,20 +89,41 @@ function advance(milliseconds) {
   }
 }
 
+function visibleArea() {
+  const path = context.beerSurface.style.clipPath;
+  if (path === "inset(0)") return 1;
+  if (path === "inset(100% 0 0 0)") return 0;
+  const coordinates = [...path.matchAll(/(-?\d+(?:\.\d+)?)% (-?\d+(?:\.\d+)?)%/g)]
+    .map(([, x, y]) => [Number(x) / 100, Number(y) / 100]);
+  let twiceArea = 0;
+  for (let i = 0; i < coordinates.length; i += 1) {
+    const [x1, y1] = coordinates[i];
+    const [x2, y2] = coordinates[(i + 1) % coordinates.length];
+    twiceArea += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(twiceArea) / 2;
+}
+
 holdAt(0);
 advance(500);
 assert.equal(context.poured(), 0, "upright should not drain beer");
 holdAt(55);
 advance(1000);
 assert.ok(context.poured() > 20 && context.poured() < 70, "halfway tilt should drain gradually");
+assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "visible beer should match the amount left while tilted");
+assert.notEqual(context.pourStage.style.getPropertyValue("--surface-angle"), "0deg", "the liquid surface should slope as the phone tilts");
 assert.equal(context.count(), 0, "halfway tilt should not count");
 holdAt(0);
 const partlyPoured = context.poured();
 advance(1000);
 assert.equal(context.poured(), partlyPoured, "upright should pause without refilling");
+assert.ok(Math.abs(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle"))) < .1, "the surface should level when upright");
 holdAt(80);
+advance(500);
+assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "beer should visibly drain even at a steep tilt");
 advance(2000);
 assert.equal(context.count(), 1, "holding at 80° should finish the pour");
+assert.equal(visibleArea(), 0, "finished beer should disappear from the screen");
 context.reset();
 holdAt(80);
 advance(2000);
