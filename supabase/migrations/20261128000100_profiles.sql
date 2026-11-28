@@ -17,3 +17,8 @@ create policy "Rename your own profile" on public.profiles for update to authent
 revoke all on public.profiles from anon, authenticated;
 grant select on public.profiles to anon, authenticated;
 grant insert (display_name), update (display_name) on public.profiles to authenticated;
+
+-- Signed-in (anonymous) users have the `authenticated` role, and the original counter policy
+-- only covers `anon`, so without this their total would show "—" after their first pour.
+grant select on public.beer_counter to authenticated;
+create policy "Signed-in users can read the beer total" on public.beer_counter for select to authenticated using (true);

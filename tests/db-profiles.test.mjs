@@ -53,3 +53,10 @@ test("display names are 1-24 characters with no outer spaces", async () => {
   const { error } = await client.from("profiles").insert({ display_name: "y".repeat(18) + uniqueName("").slice(0, 6) });
   assert.equal(error, null, "24 characters is allowed");
 });
+
+test("signed-in users can still read the shared total", async () => {
+  const { client } = await newUser(uniqueName());
+  const { data, error } = await client.from("beer_counter").select("total").eq("id", 1).single();
+  assert.equal(error, null);
+  assert.ok(Number.isSafeInteger(Number(data.total)));
+});
