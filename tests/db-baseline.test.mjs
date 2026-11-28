@@ -12,8 +12,9 @@ test("anon can't call add_beers or edit the counter", async () => {
   const before = await total();
   const { error } = await anon().rpc("add_beers", { p_amount: 1 });
   assert.equal(error?.code, "42501");
-  const update = await anon().from("beer_counter").update({ total: 0 }).eq("id", 1);
-  assert.equal(update.error?.code, "42501");
+  // Prod relies on RLS here (no update policy), so the update silently matches no rows.
+  const update = await anon().from("beer_counter").update({ total: 0 }).eq("id", 1).select();
+  assert.ok(update.error || update.data.length === 0);
   assert.equal(await total(), before);
 });
 
