@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-
-const source = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
-function extract(pattern) {
-  const match = source.match(pattern);
-  assert.ok(match, `Missing app function: ${pattern}`);
-  return match[0];
-}
+import { extract } from "./app-source.mjs";
 
 const appCode = [
   extract(/function pourRate\(tilt\) \{[^\n]+\}/),
