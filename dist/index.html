@@ -44,9 +44,9 @@
       import { CountUp } from "countup.js";
       import { createClient } from "@supabase/supabase-js";
       const supabase = createClient(import.meta.env.VITE_SUPABASE_URL || "https://ubmphraqynrxcxmvgwab.supabase.co", import.meta.env.VITE_SUPABASE_KEY || "sb_publishable_gKvWqXzJydEsFqcs1jNCjQ_4ToMdIsC");
-      const storageKey = "atwood-personal-beer-count";
+      const pendingKey = "atwood-pending-pours";
       const views = document.querySelectorAll("[data-view]"); const tabs = document.querySelectorAll("[data-view-button]"); const dormTotal = document.querySelector("#dorm-total"); const overviewPersonalTotal = document.querySelector("#overview-personal-total"); const pourPersonalTotal = document.querySelector("#pour-personal-total"); const pourStage = document.querySelector("#pour-stage"); const beerSurface = document.querySelector(".beer"); const finishGlass = document.querySelector(".finish-glass"); const status = document.querySelector("#pour-status"); const enableMotion = document.querySelector("#enable-motion"); const newBeer = document.querySelector("#new-beer"); const fallback = document.querySelector("#tilt-fallback"); const tiltControl = document.querySelector("#tilt-control"); const debugSupport = document.querySelector("#debug-support"); const debugPermission = document.querySelector("#debug-permission"); const debugEvents = document.querySelector("#debug-events"); const debugPour = document.querySelector("#debug-pour"); const debugAlpha = document.querySelector("#debug-alpha"); const debugBeta = document.querySelector("#debug-beta"); const debugGamma = document.querySelector("#debug-gamma"); const debugTilt = document.querySelector("#debug-tilt"); const debugGravity = document.querySelector("#debug-gravity"); const debugScreenAngle = document.querySelector("#debug-screen-angle"); const debugNote = document.querySelector("#debug-note"); const debugEnable = document.querySelector("#debug-enable"); const debugSimulate = document.querySelector("#debug-simulate"); const nameDialog = document.querySelector("#name-dialog"); const nameForm = document.querySelector("#name-form"); const nameInput = document.querySelector("#name-input"); const nameError = document.querySelector("#name-error"); const nameSubmit = document.querySelector("#name-submit");
-      let personalBeers = Number.parseInt(localStorage.getItem(storageKey), 10) || 0; let countedThisPour = false; let motionEnabled = false; let listenerAttached = false; let awaitingUpright = false; let sensorEvents = 0; let permissionState = "Not requested"; let latestOrientation = { alpha: null, beta: null, gamma: null }; let gravityX = null; let gravityY = null; let gravityTilt = null; let uprightX = null; let uprightY = null; let pourAmount = 0; let activeTilt = 0; let lastFrameTime = null; let dormCounter = null; let latestDormTotal = null; let profile = null;
+      let personalBeers = 0; let pendingPours = readPending(); let flushing = false; let countedThisPour = false; let motionEnabled = false; let listenerAttached = false; let awaitingUpright = false; let sensorEvents = 0; let permissionState = "Not requested"; let latestOrientation = { alpha: null, beta: null, gamma: null }; let gravityX = null; let gravityY = null; let gravityTilt = null; let uprightX = null; let uprightY = null; let pourAmount = 0; let activeTilt = 0; let lastFrameTime = null; let dormCounter = null; let latestDormTotal = null; let profile = null;
       function showView(view) { views.forEach((section) => { section.hidden = section.dataset.view !== view; }); tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.viewButton === view))); if (view === "pour") renderSurface(); }
       function updatePersonalTotals() { overviewPersonalTotal.textContent = personalBeers; pourPersonalTotal.textContent = personalBeers; }
       function formatValue(value) { return typeof value === "number" ? `${value.toFixed(1)}°` : "—"; }
@@ -62,7 +62,7 @@
       function animatePour(timestamp) { if (lastFrameTime !== null && !countedThisPour) { const seconds = Math.min(.1, Math.max(0, (timestamp - lastFrameTime) / 1000)); const drained = pourRate(activeTilt) * seconds; if (drained > 0) updatePour(pourAmount + drained); } lastFrameTime = timestamp; requestAnimationFrame(animatePour); }
       function updatePour(value) {
         const amount = Math.max(0, Math.min(100, value >= 98 ? 100 : value)); pourAmount = amount; const pouring = pourRate(activeTilt) > 0 && amount < 100; renderSurface(); renderDebug();
-        if (amount >= 100 && !countedThisPour) { countedThisPour = true; personalBeers += 1; localStorage.setItem(storageKey, String(personalBeers)); updatePersonalTotals(); status.textContent = "Beer added"; newBeer.hidden = false; enableMotion.hidden = true; fallback.hidden = true; navigator.vibrate?.(40); void addSharedBeer(personalBeers); }
+        if (amount >= 100 && !countedThisPour) { countedThisPour = true; personalBeers += 1; updatePersonalTotals(); status.textContent = "Beer added"; newBeer.hidden = false; enableMotion.hidden = true; fallback.hidden = true; navigator.vibrate?.(40); void addSharedBeer(); }
         else if (!countedThisPour) status.textContent = pouring ? "Pouring" : "Tilt your phone sideways";
       }
       function resetPour() { countedThisPour = false; awaitingUpright = motionEnabled && fallback.hidden; activeTilt = 0; tiltControl.value = 0; newBeer.hidden = true; if (!motionEnabled) enableMotion.hidden = false; updatePour(0); status.textContent = awaitingUpright ? "Hold phone upright to start" : "Tilt to pour"; renderDebug(); }
@@ -79,16 +79,24 @@
         else { dormCounter = new CountUp(dormTotal, latestDormTotal, { duration: 1.15 }); if (dormCounter.error) dormTotal.textContent = latestDormTotal; else dormCounter.start(); }
         return true;
       }
-      async function addSharedBeer(completedPour) {
+      function readPending() { try { const ids = JSON.parse(localStorage.getItem(pendingKey)); return Array.isArray(ids) ? ids : []; } catch { return []; } }
+      function savePending() { try { localStorage.setItem(pendingKey, JSON.stringify(pendingPours)); } catch {} }
+      async function addSharedBeer() { pendingPours.push(crypto.randomUUID()); savePending(); await flushPours(); }
+      async function flushPours() {
+        if (flushing) return; flushing = true;
         try {
-          const { data, error } = await supabase.functions.invoke("beer-counter", { body: { amount: 1, password: "beer" } });
-          if (error || !showDormTotal(Number(data?.total))) throw error ?? new Error("Invalid shared total");
-        } catch {
-          if (countedThisPour && personalBeers === completedPour) status.textContent = "Saved here; shared total unavailable";
-        }
+          while (pendingPours.length) {
+            const { data, error } = await supabase.rpc("record_pour", { p_client_pour_id: pendingPours[0] }).single();
+            const rejected = error && (error.code === "42501" || error.hint === "throttled" || error.hint === "no_profile");
+            if (error && !rejected) { if (countedThisPour) status.textContent = "Saved on this phone; retrying"; setTimeout(flushPours, 5000); return; }
+            pendingPours.shift(); savePending();
+            if (rejected) { personalBeers = Math.max(0, personalBeers - 1); updatePersonalTotals(); if (countedThisPour) status.textContent = error.hint === "throttled" ? "Too fast, that one didn't count" : "That beer didn't count"; }
+            else { showDormTotal(Number(data.total)); personalBeers = data.mine + pendingPours.length; updatePersonalTotals(); }
+          }
+        } finally { flushing = false; }
       }
-      async function loadProfile() { const { data } = await supabase.auth.getSession(); if (!data.session) return; const result = await supabase.from("profiles").select("id, display_name").eq("id", data.session.user.id).maybeSingle(); profile = result.data; }
-      const profileReady = loadProfile().catch(() => {});
+      async function loadProfile() { const { data } = await supabase.auth.getSession(); if (!data.session) return; const result = await supabase.from("profiles").select("id, display_name").eq("id", data.session.user.id).maybeSingle(); profile = result.data; if (!profile) return; const pours = await supabase.from("pours").select("id", { count: "exact", head: true }); if (!pours.error) { personalBeers = pours.count + pendingPours.length; updatePersonalTotals(); } }
+      const profileReady = loadProfile().catch(() => {}).then(() => { if (profile) flushPours(); }); window.addEventListener("online", () => flushPours());
       async function openPour() { await profileReady; if (profile) showView("pour"); else { nameError.textContent = ""; nameDialog.showModal(); } }
       async function saveName(event) {
         event.preventDefault(); const name = nameInput.value.trim(); if (!name) { nameError.textContent = "Type a name first."; return; }
