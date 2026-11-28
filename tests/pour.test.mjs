@@ -11,9 +11,10 @@ function extract(pattern) {
 
 const appCode = [
   extract(/function pourRate\(tilt\) \{[^\n]+\}/),
+  extract(/function minimumDrained\(tilt\) \{[^\n]+\}/),
   extract(/function tiltFromGravity\([^\n]+/),
-  extract(/function visibleBeerFraction\([^\n]+/),
-  extract(/function clipHorizontal\([^\n]+/),
+  extract(/function clipLiquid\([^\n]+/),
+  extract(/function polygonArea\([^\n]+/),
   extract(/function renderSurface\([^\n]+/),
   extract(/function receiveMotion\([^\n]+/),
   extract(/function animatePour\([^\n]+/),
@@ -114,7 +115,7 @@ holdAt(55);
 advance(1000);
 assert.ok(context.poured() > 20 && context.poured() < 70, "halfway tilt should drain gradually");
 assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "visible beer should match the amount left while tilted");
-assert.notEqual(context.pourStage.style.getPropertyValue("--surface-angle"), "0deg", "the liquid surface should slope as the phone tilts");
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) > 0, "the liquid surface should counter the phone's rotation");
 assert.equal(context.count(), 0, "halfway tilt should not count");
 holdAt(0);
 const partlyPoured = context.poured();
@@ -146,7 +147,27 @@ advance(2000);
 assert.equal(context.count(), 3, "opposite Y sign should still complete a pour");
 context.reset();
 for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
+const tilt150 = 150 * Math.PI / 180;
+for (let event = 0; event < 20; event += 1) {
+  context.drive(-9.8 * Math.sin(tilt150), -9.8 * Math.cos(tilt150));
+}
+assert.ok(context.poured() > 50 && context.poured() < 100, `the beer should drain gradually before fully upside down (${context.poured()}%)`);
+assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "visible beer should match volume past 90°");
+assert.equal(context.count(), 3, "150° should not trigger an instant completion");
 for (let event = 0; event < 20; event += 1) context.drive(0, 9.8);
 assert.equal(context.count(), 4, "flipping the phone upside down should empty the glass");
+context.reset();
+for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
+context.drive(0, 9.8);
+assert.equal(context.count(), 5, "even one fully inverted reading should finish a fast flip");
+context.reset();
+for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
+const tiltLeft = 55 * Math.PI / 180;
+for (let event = 0; event < 20; event += 1) {
+  context.drive(9.8 * Math.sin(tiltLeft), -9.8 * Math.cos(tiltLeft));
+}
+advance(500);
+assert.ok(parseFloat(context.pourStage.style.getPropertyValue("--surface-angle")) < 0, "the surface should slope correctly on the other side too");
+assert.ok(Math.abs(visibleArea() - (1 - context.poured() / 100)) < .02, "opposite tilt should preserve visible beer volume");
 
 console.log("Pour motion checks passed");
