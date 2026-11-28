@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "vite dist",
-    "build": "vite build dist --outDir ../build --emptyOutDir"
+    "build": "vite build dist --outDir ../build --emptyOutDir",
+    "test": "node tests/pour.test.mjs"
   },
   "devDependencies": {
     "vite": "^8.3.4"
