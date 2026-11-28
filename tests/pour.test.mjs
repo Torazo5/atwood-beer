@@ -11,7 +11,7 @@ function extract(pattern) {
 
 const appCode = [
   extract(/function pourRate\(tilt\) \{[^\n]+\}/),
-  extract(/function tiltFromGravity\(x, y\) \{[^\n]+\}/),
+  extract(/function tiltFromGravity\([^\n]+/),
   extract(/function visibleBeerFraction\([^\n]+/),
   extract(/function clipHorizontal\([^\n]+/),
   extract(/function renderSurface\([^\n]+/),
@@ -43,6 +43,8 @@ const context = {
   gravityX: null,
   gravityY: null,
   gravityTilt: null,
+  uprightX: null,
+  uprightY: null,
   pourAmount: 0,
   activeTilt: 0,
   lastFrameTime: null,
@@ -69,10 +71,11 @@ this.count = () => personalBeers;
 this.poured = () => pourAmount;
 this.frame = animatePour;
 this.angle = tiltFromGravity;
+this.recalibrate = (x, y) => { uprightX = x; uprightY = y; gravityX = null; gravityY = null; };
 this.reset = resetPour;`, context);
 
-assert.equal(context.angle(0, -9.8), 0, "upright should work with either Y sign");
-assert.equal(Math.round(context.angle(6.9, -6.9)), 45, "side tilt should work with either Y sign");
+assert.equal(context.angle(0, -9.8, 0, -9.8), 0, "upright should work with either Y sign");
+assert.equal(Math.round(Math.abs(context.angle(6.9, -6.9, 0, -9.8))), 45, "side tilt should work with either Y sign");
 
 function holdAt(degrees) {
   const radians = degrees * Math.PI / 180;
@@ -133,6 +136,7 @@ holdAt(80);
 advance(2000);
 assert.equal(context.count(), 2, "next upright-to-tilt gesture should count once");
 context.reset();
+context.recalibrate(0, -9.8);
 for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
 const tilt80 = 80 * Math.PI / 180;
 for (let event = 0; event < 20; event += 1) {
@@ -140,5 +144,9 @@ for (let event = 0; event < 20; event += 1) {
 }
 advance(2000);
 assert.equal(context.count(), 3, "opposite Y sign should still complete a pour");
+context.reset();
+for (let event = 0; event < 20; event += 1) context.drive(0, -9.8);
+for (let event = 0; event < 20; event += 1) context.drive(0, 9.8);
+assert.equal(context.count(), 4, "flipping the phone upside down should empty the glass");
 
 console.log("Pour motion checks passed");
