@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d9dfd0">
+  <title>AtWOOD — six wood and green directions</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #d9dfd0; color: #20372b; font-family: Arial, Helvetica, sans-serif; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #e97c45; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .page-head, .toolbar, .gallery { max-width: 1480px; margin-inline: auto; }
+    .page-head { padding: 40px 28px 10px; }
+    .kicker { margin: 0 0 12px; font: 700 12px/1.3 "Courier New", monospace; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(40px, 7vw, 82px); line-height: .95; letter-spacing: -.07em; }
+    .intro { max-width: 620px; margin: 20px 0 0; font-size: 16px; line-height: 1.5; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 28px 27px; }
+    .toolbar p { margin: 0; font: 12px/1.5 "Courier New", monospace; }
+    .switch { display: flex; gap: 4px; padding: 4px; border: 1px solid #20372b; border-radius: 5px; background: #f3f0e4; }
+    .switch button { min-width: 88px; padding: 9px 12px; border: 0; border-radius: 3px; background: transparent; color: #20372b; font-size: 12px; font-weight: 800; }
+    .switch button[aria-pressed="true"] { background: #20372b; color: #fff; }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 0 28px 60px; }
+    .direction { min-width: 0; padding: 18px; border: 1px solid #aebbad; background: #edf0e9; }
+    .direction-head { display: flex; justify-content: space-between; gap: 12px; min-height: 75px; }
+    .direction h2 { margin: 0 0 5px; font-size: 18px; letter-spacing: -.035em; }
+    .direction p { margin: 0; color: #5d6b5d; font-size: 12px; line-height: 1.4; }
+    .index { flex: none; font: 700 12px "Courier New", monospace; color: #718270; }
+    .phone { width: min(100%, 340px); height: 610px; margin: auto; overflow: hidden; border: 7px solid #263126; border-radius: 27px; box-shadow: 0 9px 0 #b8c2b5; }
+    .screen { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .home, .pour { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 57px; padding: 11px 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; letter-spacing: -.04em; }
+    .rings { position: relative; display: inline-block; flex: none; width: 19px; height: 19px; border: 2px solid currentColor; border-radius: 50%; }
+    .rings::before, .rings::after { position: absolute; border: 1.5px solid currentColor; border-radius: 50%; content: ""; }
+    .rings::before { inset: 3px; } .rings::after { inset: 6px; }
+    .top-note { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .hero { padding: 24px 20px 0; }
+    .eyebrow { display: block; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .hero h3 { margin: 10px 0 0; }
+    .hero p { margin: 9px 0 0; font-size: 12px; }
+    .total { position: relative; margin: 25px 17px 0; padding: 18px; }
+    .total-label, .total-unit { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .total-number { display: block; font-size: 104px; line-height: 1.03; font-weight: 900; letter-spacing: -.09em; }
+    .personal { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 17px 0; padding: 13px 15px; font-size: 12px; font-weight: 800; }
+    .personal strong { font-size: 30px; }
+    .bottom { margin-top: auto; padding: 20px 17px 19px; }
+    .action { width: 100%; min-height: 54px; border: 0; font-size: 15px; font-weight: 900; }
+    .micro { margin: 11px 0 0; font-size: 10px; text-align: center; }
+    .back { padding: 8px; border: 0; background: transparent; color: inherit; font-size: 12px; font-weight: 800; }
+    .pour-title { padding: 30px 20px 0; }
+    .pour-title h3 { margin: 0; font-size: 29px; line-height: 1.02; }
+    .pour-title p { margin: 9px 0 0; font-size: 12px; line-height: 1.4; }
+    .glass { position: relative; width: 148px; height: 213px; margin: 27px auto 0; overflow: hidden; }
+    .liquid { position: absolute; inset: 38% 0 0; }
+    .foam { position: absolute; top: 36%; left: 0; right: 0; height: 9px; }
+    .measure { position: absolute; top: 11px; right: 11px; font: 700 11px "Courier New", monospace; }
+    .pour-status { margin: 16px 20px 0; font-size: 12px; font-weight: 800; text-align: center; }
+
+    /* 01 — national-park trail sign: sturdy, easy to read. */
+    .trail { background: #e8e5cf; color: #1d4938; }
+    .trail .top { background: #1d4938; color: #f6eed6; }
+    .trail .hero h3 { font-size: 38px; line-height: .95; letter-spacing: -.06em; text-transform: uppercase; }
+    .trail .total { border: 4px solid #1d4938; border-radius: 85px 85px 8px 8px; background: #f5efda; text-align: center; }
+    .trail .total-number { color: #356348; }
+    .trail .personal { border-top: 2px solid #1d4938; border-bottom: 2px solid #1d4938; text-transform: uppercase; }
+    .trail .action { background: #1d4938; color: #f6eed6; text-transform: uppercase; }
+    .trail .micro { text-transform: uppercase; }
+    .trail .glass { border: 4px solid #1d4938; border-radius: 7px 7px 22px 22px; background: #f5efda; }
+    .trail .liquid { background: #aa823d; } .trail .foam { background: #f5efda; border-bottom: 3px solid #1d4938; }
+
+    /* 02 — a wood crate, ink-stamped at the brewery. */
+    .crate { background: #d9c5a1; color: #254734; font-family: "Courier New", monospace; }
+    .crate .top { border-bottom: 5px double #254734; }
+    .crate .brand { font-size: 19px; letter-spacing: -.08em; }
+    .crate .hero { padding-top: 28px; }
+    .crate .hero h3 { font-size: 32px; line-height: 1; text-transform: uppercase; letter-spacing: -.08em; }
+    .crate .total { padding: 20px 13px; border: 4px solid #254734; box-shadow: 6px 6px 0 #b39b73; transform: rotate(-1deg); }
+    .crate .total-number { font-size: 102px; }
+    .crate .personal { border-bottom: 4px double #254734; text-transform: uppercase; }
+    .crate .action { border: 3px solid #254734; background: #e9dbb8; color: #254734; text-transform: uppercase; box-shadow: 5px 5px 0 #254734; }
+    .crate .micro { text-transform: uppercase; }
+    .crate .glass { border: 4px solid #254734; border-radius: 3px 3px 19px 19px; background: #e9dbb8; transform: rotate(-3deg); }
+    .crate .liquid { background: #a57b43; } .crate .foam { background: #e9dbb8; border-bottom: 3px solid #254734; }
+
+    /* 03 — mossy editorial, with a quiet oak accent. */
+    .moss { background: #e4e8d9; color: #2c4c3c; font-family: Georgia, "Times New Roman", serif; }
+    .moss .top { border-bottom: 1px solid #73947d; }
+    .moss .brand { font-size: 19px; font-weight: 400; }
+    .moss .top-note, .moss .eyebrow, .moss .total-label, .moss .total-unit, .moss .personal { font-family: Arial, Helvetica, sans-serif; }
+    .moss .hero { padding-top: 31px; }
+    .moss .hero h3 { font-size: 47px; line-height: .9; font-weight: 400; font-style: italic; letter-spacing: -.065em; }
+    .moss .total { border-top: 1px solid #73947d; border-bottom: 1px solid #73947d; padding: 17px 2px; }
+    .moss .total-number { color: #456b53; font-size: 108px; font-weight: 400; }
+    .moss .personal { margin-top: 6px; padding-inline: 2px; border-bottom: 1px solid #73947d; }
+    .moss .personal strong { color: #8a6a42; font-family: Georgia, serif; font-weight: 400; }
+    .moss .action { border-radius: 2px; background: #456b53; color: #fff; font-family: Arial, Helvetica, sans-serif; }
+    .moss .micro { color: #58705c; font-family: Arial, Helvetica, sans-serif; }
+    .moss .glass { border: 2px solid #456b53; border-radius: 3px 3px 20px 20px; background: #f6f3e8; }
+    .moss .liquid { background: #a88252; } .moss .foam { background: #f6f3e8; border-bottom: 2px solid #456b53; }
+
+    /* 04 — tool-shop labels and a painted green workbench. */
+    .workshop { background: #f0eee2; color: #203d31; font-family: Arial, Helvetica, sans-serif; }
+    .workshop .top { border-bottom: 3px solid #203d31; }
+    .workshop .brand { font-size: 20px; }
+    .workshop .hero { padding-top: 30px; }
+    .workshop .hero h3 { font-size: 37px; line-height: .9; letter-spacing: -.07em; text-transform: uppercase; }
+    .workshop .hero p { font: 700 11px "Courier New", monospace; text-transform: uppercase; }
+    .workshop .total { background: #c9d2b7; border: 2px solid #203d31; padding: 17px; }
+    .workshop .total-label::before { content: "01 / "; }
+    .workshop .total-number { font-size: 106px; }
+    .workshop .personal { background: #d9bc8b; border: 2px solid #203d31; text-transform: uppercase; }
+    .workshop .action { background: #203d31; color: #f0eee2; text-align: left; padding: 0 18px; text-transform: uppercase; }
+    .workshop .action::after { content: " ↗"; float: right; }
+    .workshop .micro { font-family: "Courier New", monospace; text-transform: uppercase; }
+    .workshop .glass { border: 3px solid #203d31; border-radius: 3px 3px 17px 17px; background: #f0eee2; }
+    .workshop .liquid { background: #aa834e; } .workshop .foam { background: #f0eee2; border-bottom: 2px solid #203d31; }
+
+    /* 05 — camp badge with a little deliberate souvenir-shop tackiness. */
+    .camp { background: #b8cd88; color: #214936; font-family: Arial, Helvetica, sans-serif; }
+    .camp .top { border-bottom: 3px solid #214936; }
+    .camp .brand { padding: 6px 9px; border: 2px solid #214936; border-radius: 30px; background: #f4efce; font-size: 15px; transform: rotate(-3deg); }
+    .camp .hero { padding-top: 25px; }
+    .camp .hero h3 { font-size: 42px; line-height: .88; letter-spacing: -.075em; text-transform: uppercase; }
+    .camp .total { border: 4px solid #214936; border-radius: 30px; background: #f4efce; text-align: center; box-shadow: 0 6px 0 #709455; }
+    .camp .total-number { color: #b75b34; font-size: 100px; }
+    .camp .personal { border: 3px solid #214936; border-radius: 30px; background: #f0c47b; text-transform: uppercase; }
+    .camp .action { border: 3px solid #214936; border-radius: 50px; background: #b75b34; color: #fff; box-shadow: 0 5px 0 #214936; text-transform: uppercase; }
+    .camp .micro { font-weight: 800; text-transform: uppercase; }
+    .camp .glass { border: 4px solid #214936; border-radius: 10px 10px 26px 26px; background: #f4efce; }
+    .camp .liquid { background: #b75b34; } .camp .foam { background: #f4efce; border-bottom: 3px solid #214936; }
+
+    /* 06 — dark walnut and tavern green; a simple old sign. */
+    .tavern { background: #263d31; color: #e8dfc4; font-family: Georgia, "Times New Roman", serif; }
+    .tavern .top { border-bottom: 2px solid #a3b995; }
+    .tavern .brand { font-size: 20px; font-weight: 400; }
+    .tavern .top-note, .tavern .eyebrow, .tavern .total-label, .tavern .total-unit, .tavern .personal { font-family: "Courier New", monospace; }
+    .tavern .hero { padding-top: 30px; text-align: center; }
+    .tavern .hero h3 { font-size: 43px; line-height: .93; font-weight: 400; letter-spacing: -.06em; }
+    .tavern .hero p { color: #b8c9aa; }
+    .tavern .total { border-top: 3px double #a3b995; border-bottom: 3px double #a3b995; padding: 17px 2px; text-align: center; }
+    .tavern .total-number { color: #d6b477; font-size: 107px; font-weight: 400; }
+    .tavern .personal { border-bottom: 1px solid #a3b995; text-transform: uppercase; }
+    .tavern .personal strong { color: #d6b477; font-family: Georgia, serif; font-weight: 400; }
+    .tavern .action { background: #d6b477; color: #263d31; font-family: "Courier New", monospace; text-transform: uppercase; }
+    .tavern .micro { color: #b8c9aa; font-family: "Courier New", monospace; }
+    .tavern .glass { border: 3px double #e8dfc4; border-radius: 4px 4px 19px 19px; }
+    .tavern .liquid { background: #a77e46; } .tavern .foam { background: #e8dfc4; }
+
+    @media (max-width: 1150px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .page-head { padding: 27px 16px 8px; } .toolbar { padding: 18px 16px 22px; } .gallery { grid-template-columns: 1fr; gap: 12px; padding: 0 12px 40px; } .direction { padding: 15px 10px 21px; } .direction-head { width: min(100%, 340px); margin: auto; } }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <p class="kicker">AtWOOD / six new directions</p>
+    <h1>More wood. More green.</h1>
+    <p class="intro">Six new phone screens shaped by trail signs, timber stamps, moss, workshop labels, camp badges, and a tavern. All flat color, no gradients. Sample counts let the styles stand alone while the app logic keeps changing.</p>
+  </header>
+  <div class="toolbar">
+    <p>Tap a preview’s button or switch all screens together.</p>
+    <div class="switch" role="group" aria-label="Preview screen"><button type="button" data-screen="home" aria-pressed="true">Home</button><button type="button" data-screen="pour" aria-pressed="false">Pour</button></div>
+  </div>
+  <main class="gallery" id="gallery"></main>
+  <script>
+    const styles = [
+      { key: 'trail', name: 'Trailhead', note: 'National-park signage; sturdy and clear.' },
+      { key: 'crate', name: 'Pine crate', note: 'A rough ink stamp on timber.' },
+      { key: 'moss', name: 'Moss & oak', note: 'Soft, spare, and more grown-up.' },
+      { key: 'workshop', name: 'Woodshop', note: 'Numbered tool labels and a green bench.' },
+      { key: 'camp', name: 'Camp badge', note: 'Playful, a bit tacky, souvenir-shop fun.' },
+      { key: 'tavern', name: 'Walnut tavern', note: 'Dark green and an old pub sign.' }
+    ];
+    document.querySelector('#gallery').innerHTML = styles.map(({key, name, note}, i) => `
+      <article class="direction">
+        <div class="direction-head"><div><h2>${name}</h2><p>${note}</p></div><span class="index">0${i + 1}</span></div>
+        <div class="phone ${key}" aria-label="${name} phone preview"><div class="screen">
+          <section class="home">
+            <div class="top"><span class="brand"><span class="rings" aria-hidden="true"></span>AtWOOD</span><span class="top-note">Beer club</span></div>
+            <div class="hero"><span class="eyebrow">The dorm counter</span><h3>Atwood<br>Dorm</h3><p>A running tally of the good stuff.</p></div>
+            <div class="total"><span class="total-label">Dorm total</span><span class="total-number">128</span><span class="total-unit">Beers so far</span></div>
+            <div class="personal"><span>Your beers</span><strong>07</strong></div>
+            <div class="bottom"><button class="action" type="button" data-open="pour">Add a beer</button><p class="micro">Your count stays on this phone.</p></div>
+          </section>
+          <section class="pour" hidden>
+            <div class="top"><button class="back" type="button" data-open="home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>AtWOOD</span></div>
+            <div class="pour-title"><span class="eyebrow">One more for the log</span><h3>Pour one in.</h3><p>Tilt your phone sideways to add a beer.</p></div>
+            <div class="glass" aria-hidden="true"><div class="liquid"></div><div class="foam"></div><span class="measure">62%</span></div>
+            <p class="pour-status">Pouring…</p>
+            <div class="bottom"><button class="action" type="button" data-open="home">Back to total</button><p class="micro">Static design preview.</p></div>
+          </section>
+        </div></div>
+      </article>`).join('');
+    function showScreen(screen) {
+      document.querySelectorAll('.phone').forEach(phone => {
+        phone.querySelector('.home').hidden = screen !== 'home';
+        phone.querySelector('.pour').hidden = screen !== 'pour';
+      });
+      document.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.screen === screen)));
+    }
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (button?.dataset.screen) showScreen(button.dataset.screen);
+      else if (button?.dataset.open) showScreen(button.dataset.open);
+    });
+  </script>
+</body>
+</html>

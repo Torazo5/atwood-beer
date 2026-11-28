@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e8e5dc">
+  <title>Atwood — style directions</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #e8e5dc; color: #22211e; font-family: Arial, Helvetica, sans-serif; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #2d69ff; outline-offset: 3px; }
+    .page-head { max-width: 1480px; margin: auto; padding: 42px 28px 24px; }
+    .kicker { margin: 0 0 12px; font: 700 12px/1.3 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(38px, 6vw, 76px); line-height: .98; letter-spacing: -.065em; }
+    .intro { max-width: 590px; margin: 19px 0 0; font-size: 16px; line-height: 1.5; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; max-width: 1480px; margin: auto; padding: 15px 28px 27px; }
+    .toolbar-note { margin: 0; font: 12px/1.4 "Courier New", monospace; }
+    .screen-switch { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid #272721; border-radius: 4px; background: #f7f5ed; }
+    .screen-switch button { min-width: 82px; padding: 9px 13px; border: 0; border-radius: 2px; background: transparent; color: #222; font-size: 12px; font-weight: 700; }
+    .screen-switch button[aria-pressed="true"] { background: #222; color: #fff; }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1480px; margin: auto; padding: 0 28px 60px; }
+    .direction { min-width: 0; padding: 19px; border: 1px solid #c4c0b6; background: #f3f1eb; }
+    .direction-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; min-height: 74px; }
+    .direction h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.04em; }
+    .direction p { margin: 0; color: #69665f; font-size: 12px; line-height: 1.45; }
+    .number { font: 700 12px "Courier New", monospace; color: #858177; }
+    .phone { width: min(100%, 340px); height: 610px; margin: 0 auto; overflow: hidden; border: 7px solid #242424; border-radius: 26px; box-shadow: 0 10px 0 #c5c1b8; }
+    .phone-inner { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .phone .home, .phone .pour { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .phone .pour[hidden], .phone .home[hidden] { display: none; }
+    .phone button { border: 0; }
+    .phone-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 13px 17px; }
+    .wordmark { display: inline-flex; align-items: center; gap: 7px; font-weight: 900; }
+    .wordmark::before { display: inline-block; flex: none; width: 15px; height: 15px; border: 2px solid currentColor; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ring-ground), inset 0 0 0 4px currentColor; content: ""; }
+    .tiny { font-size: 11px; }
+    .hero { padding: 25px 20px 0; }
+    .hero h3 { margin: 0; }
+    .hero p { margin: 8px 0 0; }
+    .total-block { margin: 24px 17px 0; padding: 18px; }
+    .total-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .total-number { display: block; font-size: 102px; line-height: 1; font-weight: 900; letter-spacing: -.09em; }
+    .total-unit { display: block; font-size: 12px; }
+    .personal { display: flex; justify-content: space-between; align-items: center; margin: 13px 17px 0; padding: 14px 16px; }
+    .personal strong { font-size: 27px; }
+    .phone-bottom { margin-top: auto; padding: 20px 17px 20px; }
+    .action { width: 100%; min-height: 54px; font-weight: 900; font-size: 16px; }
+    .footnote { margin: 11px 0 0; text-align: center; font-size: 10px; }
+    .pour .pour-heading { margin: 30px 20px 0; }
+    .pour .pour-heading h3 { margin: 0; font-size: 29px; line-height: 1.04; }
+    .pour .pour-heading p { margin: 8px 0 0; font-size: 12px; line-height: 1.4; }
+    .pour-visual { position: relative; width: 155px; height: 220px; margin: 28px auto 0; overflow: hidden; }
+    .pour-visual .liquid { position: absolute; inset: 38% 0 0; }
+    .pour-visual .foam { position: absolute; top: 36%; left: 0; right: 0; height: 9px; }
+    .pour-visual .measure { position: absolute; top: 11px; right: 12px; font: 700 11px "Courier New", monospace; }
+    .pour-caption { margin: 16px 20px 0; text-align: center; font-size: 12px; }
+    .back { padding: 7px 9px; background: transparent; font-size: 12px; font-weight: 700; }
+
+    /* 01 — a loud label from a cabin general store. */
+    .corner { --ring-ground: #a9472f; background: #f7ebc8; color: #293b2e; font-family: Arial, Helvetica, sans-serif; }
+    .corner .phone-top { background: #a9472f; color: #fff6dc; border-bottom: 4px solid #293b2e; }
+    .corner .wordmark { font-size: 22px; letter-spacing: -.06em; text-transform: uppercase; }
+    .corner .hero h3 { max-width: 260px; font-size: 34px; line-height: .97; letter-spacing: -.055em; text-transform: uppercase; }
+    .corner .hero p { font-weight: 700; font-size: 12px; }
+    .corner .total-block { background: #e9be65; border: 3px solid #293b2e; box-shadow: 5px 5px 0 #293b2e; transform: rotate(-1deg); }
+    .corner .total-number { color: #a9472f; text-shadow: 3px 3px 0 #293b2e; }
+    .corner .personal { border-top: 3px solid #293b2e; border-bottom: 3px solid #293b2e; font-weight: 800; text-transform: uppercase; }
+    .corner .action { background: #a9472f; color: white; border: 3px solid #293b2e; box-shadow: 4px 4px 0 #293b2e; text-transform: uppercase; }
+    .corner .footnote { font-weight: 700; text-transform: uppercase; }
+    .corner .back { color: white; }
+    .corner .pour-visual { border: 5px solid #293b2e; border-radius: 9px 9px 21px 21px; background: #fff; transform: rotate(-5deg); }
+    .corner .liquid { background: #c78a39; } .corner .foam { background: #f7ebc8; border: 2px solid #293b2e; }
+    .corner .pour-caption { font-weight: 800; text-transform: uppercase; }
+
+    /* 02 — a type-heavy student notice on a cork board. */
+    .notice { --ring-ground: #f3eee0; background: #f3eee0; color: #4a382b; font-family: Georgia, "Times New Roman", serif; }
+    .notice .phone-top { border-bottom: 1px solid #242323; }
+    .notice .wordmark { font: 700 15px Georgia, serif; letter-spacing: -.03em; }
+    .notice .tiny { font: 10px "Courier New", monospace; text-transform: uppercase; }
+    .notice .hero { padding-top: 35px; }
+    .notice .hero h3 { font-size: 47px; line-height: .93; font-weight: 400; letter-spacing: -.065em; }
+    .notice .hero p { margin-top: 13px; font: 11px/1.4 "Courier New", monospace; text-transform: uppercase; }
+    .notice .total-block { border-top: 2px solid #242323; border-bottom: 2px solid #242323; padding: 15px 3px 18px; }
+    .notice .total-label, .notice .total-unit { font: 11px "Courier New", monospace; }
+    .notice .total-number { font-size: 112px; font-weight: 400; letter-spacing: -.09em; }
+    .notice .personal { margin-top: 10px; padding: 13px 3px; border-bottom: 1px solid #242323; font: 12px "Courier New", monospace; }
+    .notice .personal strong { font: 30px Georgia, serif; }
+    .notice .action { background: #262626; color: #f3eee0; font: 700 14px "Courier New", monospace; text-transform: uppercase; }
+    .notice .footnote { font: 10px "Courier New", monospace; }
+    .notice .back { color: #242323; font-family: "Courier New", monospace; }
+    .notice .pour-visual { border: 2px solid #242323; border-radius: 2px 2px 18px 18px; }
+    .notice .liquid { background: #b98637; } .notice .foam { background: #f3eee0; border-top: 2px solid #242323; border-bottom: 2px solid #242323; }
+    .notice .pour-caption { font-style: italic; }
+
+    /* 03 — a simple, high-contrast lodge scoreboard. */
+    .scoreboard { --ring-ground: #17231d; background: #17231d; color: #e6f5d7; font-family: "Courier New", monospace; }
+    .scoreboard .phone-top { border-bottom: 1px solid #8dab64; }
+    .scoreboard .wordmark { font-size: 16px; letter-spacing: .07em; }
+    .scoreboard .tiny { color: #8dab64; }
+    .scoreboard .hero { padding-top: 30px; }
+    .scoreboard .hero h3 { font-size: 21px; line-height: 1.25; text-transform: uppercase; letter-spacing: .02em; }
+    .scoreboard .hero p { color: #a2bb92; font-size: 11px; text-transform: uppercase; }
+    .scoreboard .total-block { padding: 24px 13px 19px; border: 2px solid #a3d564; text-align: center; }
+    .scoreboard .total-label, .scoreboard .total-unit { color: #a3d564; letter-spacing: .12em; }
+    .scoreboard .total-number { margin: 10px 0 5px; color: #c8fb7c; font-size: 100px; font-weight: 700; letter-spacing: -.1em; }
+    .scoreboard .personal { border: 1px solid #66834e; text-transform: uppercase; font-size: 11px; }
+    .scoreboard .personal strong { color: #c8fb7c; }
+    .scoreboard .action { background: #c8fb7c; color: #17231d; text-transform: uppercase; font-family: "Courier New", monospace; }
+    .scoreboard .footnote { color: #8dab64; text-transform: uppercase; }
+    .scoreboard .back { color: #c8fb7c; }
+    .scoreboard .pour-visual { border: 2px solid #c8fb7c; border-radius: 2px 2px 16px 16px; }
+    .scoreboard .liquid { background: #a3d564; } .scoreboard .foam { background: #e6f5d7; }
+    .scoreboard .pour-caption { color: #c8fb7c; text-transform: uppercase; }
+
+    /* 04 — a painted wooden sign made with chunky shapes. */
+    .flyer { --ring-ground: #355849; background: #dbe3a9; color: #355849; font-family: Arial, Helvetica, sans-serif; }
+    .flyer .phone-top { border-bottom: 3px solid #355849; }
+    .flyer .wordmark { padding: 6px 9px; background: #355849; color: #fff; font-size: 14px; transform: rotate(-4deg); }
+    .flyer .wordmark::before { --ring-ground: #355849; }
+    .flyer .tiny { font-weight: 800; }
+    .flyer .hero { padding-top: 31px; }
+    .flyer .hero h3 { font-size: 42px; line-height: .88; letter-spacing: -.07em; font-weight: 900; text-transform: uppercase; }
+    .flyer .hero p { font-weight: 700; font-size: 12px; }
+    .flyer .total-block { border: 3px solid #355849; border-radius: 100px 100px 13px 13px; background: #faf1d7; text-align: center; }
+    .flyer .total-number { color: #b9573b; font-size: 104px; }
+    .flyer .personal { border: 3px solid #355849; background: #e9bf78; border-radius: 12px; font-weight: 800; text-transform: uppercase; }
+    .flyer .action { border: 3px solid #355849; border-radius: 100px; background: #b9573b; color: #fff; box-shadow: 0 5px 0 #355849; text-transform: uppercase; }
+    .flyer .footnote { font-weight: 700; }
+    .flyer .back { color: #355849; }
+    .flyer .pour-visual { border: 4px solid #355849; border-radius: 12px 12px 30px 30px; background: #faf1d7; transform: rotate(5deg); }
+    .flyer .liquid { background: #b9573b; } .flyer .foam { background: #faf1d7; border-bottom: 3px solid #355849; }
+    .flyer .pour-caption { font-weight: 800; text-transform: uppercase; }
+
+    /* 05 — quiet lodge menu with one deliberately bright condiment color. */
+    .diner { --ring-ground: #eee9d9; background: #eee9d9; color: #1e4b48; font-family: Arial, Helvetica, sans-serif; }
+    .diner .phone-top { border-bottom: 3px double #1e4b48; }
+    .diner .wordmark { font: italic 700 22px Georgia, serif; }
+    .diner .tiny { font-weight: 800; text-transform: uppercase; letter-spacing: .09em; }
+    .diner .hero { padding-top: 33px; text-align: center; }
+    .diner .hero h3 { font: italic 400 40px/.95 Georgia, serif; letter-spacing: -.05em; }
+    .diner .hero p { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; }
+    .diner .total-block { border-top: 4px double #1e4b48; border-bottom: 4px double #1e4b48; text-align: center; }
+    .diner .total-number { color: #c74330; font: 400 110px/.98 Georgia, serif; letter-spacing: -.07em; }
+    .diner .total-label, .diner .total-unit { letter-spacing: .13em; }
+    .diner .personal { border-bottom: 1px solid #1e4b48; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .diner .personal strong { color: #c74330; font-family: Georgia, serif; }
+    .diner .action { background: #1e4b48; color: #fff7e8; text-transform: uppercase; letter-spacing: .08em; }
+    .diner .footnote { text-transform: uppercase; letter-spacing: .08em; }
+    .diner .back { color: #1e4b48; }
+    .diner .pour-visual { border: 3px double #1e4b48; border-radius: 4px 4px 20px 20px; }
+    .diner .liquid { background: #c74330; } .diner .foam { background: #eee9d9; border-bottom: 2px solid #1e4b48; }
+    .diner .pour-caption { font: italic 16px Georgia, serif; }
+
+    /* 06 — plain woodshop receipt paper with an old-school printer feel. */
+    .receipt { --ring-ground: #f5f0e3; background: #f5f0e3; color: #3b3027; font-family: "Courier New", monospace; }
+    .receipt .phone-top { border-bottom: 2px dashed #252525; }
+    .receipt .wordmark { font-size: 15px; text-transform: uppercase; }
+    .receipt .tiny { font-size: 10px; }
+    .receipt .hero { padding-top: 31px; }
+    .receipt .hero h3 { font-size: 24px; line-height: 1; text-transform: uppercase; letter-spacing: -.04em; }
+    .receipt .hero p { font-size: 11px; text-transform: uppercase; }
+    .receipt .total-block { margin-top: 28px; padding: 18px 2px; border-top: 2px dashed #252525; border-bottom: 2px dashed #252525; }
+    .receipt .total-label, .receipt .total-unit { font-size: 11px; }
+    .receipt .total-number { font-size: 111px; letter-spacing: -.12em; }
+    .receipt .personal { padding: 15px 2px; margin-top: 0; border-bottom: 2px dashed #252525; font-size: 12px; text-transform: uppercase; }
+    .receipt .action { background: #f2df54; color: #252525; border: 2px solid #252525; text-transform: uppercase; box-shadow: 4px 4px 0 #252525; }
+    .receipt .footnote { text-transform: uppercase; }
+    .receipt .back { color: #252525; }
+    .receipt .pour-visual { border: 2px dashed #252525; border-radius: 0 0 15px 15px; }
+    .receipt .liquid { background: #d1b745; } .receipt .foam { background: #f5f5ef; border-bottom: 2px dashed #252525; }
+    .receipt .pour-caption { text-transform: uppercase; }
+
+    @media (max-width: 1150px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .page-head { padding: 28px 16px 14px; } .toolbar { padding: 15px 16px 20px; } .gallery { grid-template-columns: 1fr; padding: 0 12px 40px; gap: 12px; } .direction { padding: 16px 10px 22px; } .direction-head { max-width: 340px; margin: auto; } .phone { width: min(100%, 340px); } }
+  </style>
+</head>
+<body>
+  <header class="page-head">
+    <p class="kicker">Atwood / visual study / 27 Nov 2026</p>
+    <h1>Six ways to count beer.</h1>
+    <p class="intro">The same tiny app in six flatter, simpler outfits. Each borrows a little from wood, cabins, or printed signs without turning the phone into a wooden texture. These are design sketches with sample numbers, separate from the live counter and phone sensor logic.</p>
+  </header>
+  <div class="toolbar">
+    <p class="toolbar-note">Tap any “Add a beer” button, or switch every preview at once.</p>
+    <div class="screen-switch" role="group" aria-label="Preview screen">
+      <button type="button" data-screen="home" aria-pressed="true">Home</button>
+      <button type="button" data-screen="pour" aria-pressed="false">Pour</button>
+    </div>
+  </div>
+  <main class="gallery" id="gallery"></main>
+  <script>
+    const directions = [
+      { key: 'corner', number: '01', name: 'General store', note: 'A cabin shelf label: cedar red, honey yellow, hard edges.' },
+      { key: 'notice', number: '02', name: 'Cork notice', note: 'A pinned flyer: serif headline, rules, almost no decoration.' },
+      { key: 'scoreboard', number: '03', name: 'Lodge scoreboard', note: 'Forest-green display, blocky type, clear at a glance.' },
+      { key: 'flyer', number: '04', name: 'Painted sign', note: 'Playful shapes in pine, clay, and cream.' },
+      { key: 'diner', number: '05', name: 'Lodge menu', note: 'Warm paper, red accent, restrained old-school charm.' },
+      { key: 'receipt', number: '06', name: 'Woodshop receipt', note: 'Bare bones receipt paper with a yellow button.' }
+    ];
+    const gallery = document.querySelector('#gallery');
+    gallery.innerHTML = directions.map(({ key, number, name, note }) => `
+      <article class="direction">
+        <div class="direction-head"><div><h2>${name}</h2><p>${note}</p></div><span class="number">${number}</span></div>
+        <div class="phone ${key}" aria-label="${name} phone preview">
+          <div class="phone-inner">
+            <section class="home">
+              <div class="phone-top"><span class="wordmark">ATWOOD</span><span class="tiny">BEER CLUB</span></div>
+              <div class="hero"><h3>Atwood Dorm</h3><p>Beer tracker • est. whenever</p></div>
+              <div class="total-block"><span class="total-label">Dorm total</span><span class="total-number">128</span><span class="total-unit">BEERS SO FAR</span></div>
+              <div class="personal"><span>Your beers</span><strong>07</strong></div>
+              <div class="phone-bottom"><button class="action" type="button" data-open-pour>Add a beer →</button><p class="footnote">Your count stays on this phone.</p></div>
+            </section>
+            <section class="pour" hidden>
+              <div class="phone-top"><button class="back" type="button" data-open-home>← Back</button><span class="wordmark">ATWOOD</span></div>
+              <div class="pour-heading"><h3>Pour one in.</h3><p>Tilt your phone sideways to fill the counter.</p></div>
+              <div class="pour-visual" aria-hidden="true"><div class="liquid"></div><div class="foam"></div><span class="measure">62%</span></div>
+              <p class="pour-caption">Pouring…</p>
+              <div class="phone-bottom"><button class="action" type="button" data-open-home>Back to total →</button><p class="footnote">Static preview of the pour screen.</p></div>
+            </section>
+          </div>
+        </div>
+      </article>`).join('');
+    function showScreen(screen) {
+      document.querySelectorAll('.phone').forEach(phone => {
+        phone.querySelector('.home').hidden = screen !== 'home';
+        phone.querySelector('.pour').hidden = screen !== 'pour';
+      });
+      document.querySelectorAll('[data-screen]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.screen === screen)));
+    }
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.screen) showScreen(button.dataset.screen);
+      if (button.hasAttribute('data-open-pour')) showScreen('pour');
+      if (button.hasAttribute('data-open-home')) showScreen('home');
+    });
+  </script>
+</body>
+</html>
