@@ -112,25 +112,51 @@
     <p class="toolbar-note">Switch between the same pouring moment and six different finishes.</p>
     <div class="switch" role="group" aria-label="Preview state"><button type="button" data-state="finished" aria-pressed="true">Finished</button><button type="button" data-state="pouring" aria-pressed="false">Pouring</button></div>
   </div>
-  <main class="gallery" id="gallery"></main>
+  <main class="gallery" id="gallery">
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Big stamp</h2><p>Loud, quick, and hard to miss.</p></div><span class="index">01</span></div>
+      <div class="phone stamp" aria-label="Big stamp finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><div class="stamp-mark"><span class="check">✓</span><b>Beer<br>added</b><small>Pour complete</small></div></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Trail sign</h2><p>The finish becomes a park sign.</p></div><span class="index">02</span></div>
+      <div class="phone sign" aria-label="Trail sign finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><div class="sign-board"><span class="sign-arrow">✓</span><b>Beer<br>added</b><small>One for Atwood</small></div></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Empty pint</h2><p>The glass itself says the pour is done.</p></div><span class="index">03</span></div>
+      <div class="phone empty-glass" aria-label="Empty pint finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><div class="glass" aria-hidden="true"></div><b>All poured</b><small>Beer added ✓</small></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Count jump</h2><p>Make the updated personal count the reward.</p></div><span class="index">04</span></div>
+      <div class="phone tally" aria-label="Count jump finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><span class="eyebrow">Your beers</span><div class="number-line"><span class="old">07</span><span class="arrow">→</span><span class="new">08</span></div><span class="added">+1 beer</span><b>Pour complete</b></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Field ticket</h2><p>A little receipt for the completed pour.</p></div><span class="index">05</span></div>
+      <div class="phone ticket" aria-label="Field ticket finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><div class="ticket-card"><div class="ticket-top"><span>Atwood</span><span>✓ Done</span></div><b>Pour<br>complete</b><div class="ticket-row"><span>Beer added</span><strong>+1</strong></div></div></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+    <article class="candidate">
+      <div class="candidate-head"><div><h2>Camp badge</h2><p>A cheerful seal with a bit of camp kitsch.</p></div><span class="index">06</span></div>
+      <div class="phone badge" aria-label="Camp badge finished pour preview">
+        <div class="screen finished"><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="finish-visual"><div class="badge-disc"><span class="rings" aria-hidden="true"></span><b>Beer<br>added</b><small>Nice pour ✓</small></div></div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
+        <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div><div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div><div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
+      </div>
+    </article>
+  </main>
   <script>
-    const ideas = [
-      { key: 'stamp', name: 'Big stamp', note: 'Loud, quick, and hard to miss.', visual: '<div class="stamp-mark"><span class="check">✓</span><b>Beer<br>added</b><small>Pour complete</small></div>' },
-      { key: 'sign', name: 'Trail sign', note: 'The finish becomes a park sign.', visual: '<div class="sign-board"><span class="sign-arrow">✓</span><b>Beer<br>added</b><small>One for Atwood</small></div>' },
-      { key: 'empty-glass', name: 'Empty pint', note: 'The glass itself says the pour is done.', visual: '<div class="glass" aria-hidden="true"></div><b>All poured</b><small>Beer added ✓</small>' },
-      { key: 'tally', name: 'Count jump', note: 'Make the updated personal count the reward.', visual: '<span class="eyebrow">Your beers</span><div class="number-line"><span class="old">07</span><span class="arrow">→</span><span class="new">08</span></div><span class="added">+1 beer</span><b>Pour complete</b>' },
-      { key: 'ticket', name: 'Field ticket', note: 'A little receipt for the completed pour.', visual: '<div class="ticket-card"><div class="ticket-top"><span>Atwood</span><span>✓ Done</span></div><b>Pour<br>complete</b><div class="ticket-row"><span>Beer added</span><strong>+1</strong></div></div>' },
-      { key: 'badge', name: 'Camp badge', note: 'A cheerful seal with a bit of camp kitsch.', visual: '<div class="badge-disc"><span class="rings" aria-hidden="true"></span><b>Beer<br>added</b><small>Nice pour ✓</small></div>' }
-    ];
-    const top = '<div class="top"><button class="back" type="button" aria-label="Back home">← Home</button><span class="brand"><span class="rings" aria-hidden="true"></span>Atwood</span></div>';
-    document.querySelector('#gallery').innerHTML = ideas.map(({key, name, note, visual}, i) => `
-      <article class="candidate">
-        <div class="candidate-head"><div><h2>${name}</h2><p>${note}</p></div><span class="index">0${i + 1}</span></div>
-        <div class="phone ${key}" aria-label="${name} finished pour preview">
-          <div class="screen finished">${top}<div class="finish-visual">${visual}</div><div class="bottom"><button class="action" type="button">Add another</button><div class="personal">Yours <strong>08</strong></div></div></div>
-          <div class="screen pouring" hidden><div class="beer" aria-hidden="true"></div>${top}<div class="mid"><span>Pouring…</span></div><div class="bottom"><button class="action" type="button">Tilt to pour</button><div class="personal">Yours <strong>07</strong></div></div></div>
-        </div>
-      </article>`).join('');
     document.querySelectorAll('[data-state]').forEach(button => button.addEventListener('click', () => {
       const state = button.dataset.state;
       document.querySelectorAll('.finished').forEach(screen => screen.hidden = state !== 'finished');
